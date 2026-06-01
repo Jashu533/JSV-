@@ -1,0 +1,1316 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f7fbff;
+  background: #07111f;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 70% 25%, rgba(40, 91, 135, 0.22), transparent 32%),
+    linear-gradient(135deg, #07111f 0%, #0b172a 48%, #08111f 100%);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 20px;
+  border-right: 1px solid rgba(141, 165, 202, 0.22);
+  background:
+    linear-gradient(180deg, rgba(9, 20, 38, 0.96), rgba(6, 14, 26, 0.94)),
+    url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05'%3E%3Cpath d='M16 20h24v18H16zM72 72h28v20H72zM23 83l20 12 20-12M76 14l22 11-22 11-22-11z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 38px;
+}
+
+.brand svg {
+  color: #5ec2ff;
+}
+
+.brand strong {
+  display: block;
+  color: #ffb91f;
+  font-size: 25px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.brand span {
+  display: block;
+  margin-top: 4px;
+  color: #ced8e8;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.nav-group {
+  margin-bottom: 28px;
+}
+
+.nav-group p {
+  margin: 0 0 12px 12px;
+  color: #8b9ab0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nav-group button {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #eef5ff;
+  background: transparent;
+  font-weight: 700;
+  text-align: left;
+}
+
+.nav-group button.active,
+.nav-group button:hover {
+  border-color: #ffb31a;
+  color: #ffb31a;
+  background: rgba(255, 179, 26, 0.12);
+}
+
+.quote-box {
+  margin-top: auto;
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid rgba(141, 165, 202, 0.22);
+  border-radius: 7px;
+  background: rgba(11, 25, 45, 0.72);
+  color: #ffffff;
+}
+
+.quote-box svg {
+  flex: 0 0 auto;
+  color: #ffb31a;
+}
+
+.main-area {
+  position: relative;
+  min-width: 0;
+  padding-bottom: 36px;
+}
+
+.topbar {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 34px;
+  border-bottom: 1px solid rgba(141, 165, 202, 0.18);
+  background: rgba(7, 16, 30, 0.58);
+  backdrop-filter: blur(14px);
+}
+
+.menu-button,
+.bell-button,
+.icon-button,
+.close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(141, 165, 202, 0.28);
+  border-radius: 6px;
+  color: #f4f8ff;
+  background: rgba(12, 26, 47, 0.65);
+}
+
+.menu-button {
+  width: 42px;
+  height: 42px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.admin-area {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.bell-button {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.bell-button span {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffb31a;
+  color: #07111f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f7c18d, #7c4b33);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.admin-copy strong,
+.admin-copy span {
+  display: block;
+}
+
+.admin-copy strong {
+  font-size: 15px;
+}
+
+.admin-copy span {
+  color: #b8c5d8;
+  font-size: 12px;
+}
+
+.content-grid {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+}
+
+.notice-bar {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid rgba(255, 179, 26, 0.45);
+  border-radius: 7px;
+  padding: 12px 16px;
+  background: rgba(255, 179, 26, 0.12);
+  color: #ffe7ad;
+  font-weight: 750;
+}
+
+.notice-bar button {
+  min-height: 34px;
+  border: 1px solid rgba(255, 179, 26, 0.48);
+  border-radius: 6px;
+  padding: 0 12px;
+  color: #ffb31a;
+  background: rgba(7, 17, 31, 0.42);
+  font-weight: 800;
+}
+
+.panel {
+  border: 1px solid rgba(141, 165, 202, 0.24);
+  border-radius: 8px;
+  padding: 22px 26px;
+  background:
+    linear-gradient(135deg, rgba(13, 28, 50, 0.88), rgba(8, 18, 32, 0.86)),
+    url("data:image/svg+xml,%3Csvg width='140' height='140' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.035'%3E%3Cpath d='M18 24h30v22H18zM94 98h26v18H94zM76 20l20 10-20 10-20-10zM35 112h30M20 98l15 14 15-14'/%3E%3C/g%3E%3C/svg%3E");
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18);
+}
+
+.section-title {
+  margin-bottom: 18px;
+}
+
+.section-title h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 22px;
+  text-transform: uppercase;
+}
+
+.section-title span {
+  display: block;
+  width: 47px;
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: #ffb31a;
+}
+
+.student-form {
+  border: 1px solid rgba(141, 165, 202, 0.22);
+  border-radius: 7px;
+  padding: 22px;
+  background: rgba(14, 31, 55, 0.48);
+}
+
+/* 5 columns for the add student form (name, class, division, phone, roll) */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(130px, 1fr));
+  gap: 20px;
+}
+
+.field {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.field span {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 45px;
+  border: 1px solid rgba(141, 165, 202, 0.22);
+  border-radius: 6px;
+  padding: 0 15px;
+  color: #edf5ff;
+  background: rgba(19, 37, 63, 0.82);
+  outline: none;
+}
+
+select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #c5d0df 50%), linear-gradient(135deg, #c5d0df 50%, transparent 50%);
+  background-position: calc(100% - 18px) 18px, calc(100% - 12px) 18px;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+input:focus,
+select:focus {
+  border-color: #ffb31a;
+  box-shadow: 0 0 0 3px rgba(255, 179, 26, 0.12);
+}
+
+input::placeholder {
+  color: #99a8bb;
+}
+
+.fee-heading {
+  margin: 22px 0 8px;
+  color: #ffb31a;
+  font-size: 17px;
+  text-transform: uppercase;
+}
+
+/* 4 columns for fee grid (tuition, books, dress, bus) */
+.fee-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.fee-card {
+  min-height: 142px;
+  border: 1px solid rgba(141, 165, 202, 0.2);
+  border-radius: 7px;
+  padding: 18px;
+  background: rgba(15, 31, 55, 0.78);
+}
+
+.fee-card h4 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.fee-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.fee-card p {
+  margin: 12px 0 0;
+  color: #ffffff;
+}
+
+.fee-card strong,
+.gold {
+  color: #ffb31a;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.message {
+  color: #ffcf67;
+  font-weight: 700;
+}
+
+.primary-button {
+  min-width: 175px;
+  min-height: 45px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #07111f;
+  background: linear-gradient(180deg, #ffc133, #ff9f0f);
+  font-weight: 850;
+  box-shadow: 0 12px 28px rgba(255, 166, 15, 0.2);
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+}
+
+thead {
+  background: rgba(42, 63, 94, 0.8);
+}
+
+th,
+td {
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(141, 165, 202, 0.14);
+  color: #eef5ff;
+  font-size: 15px;
+  text-align: left;
+}
+
+th {
+  color: #cbd6e8;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+td {
+  background: rgba(7, 17, 31, 0.28);
+}
+
+tr:hover td,
+.selected-row td {
+  background: rgba(255, 179, 26, 0.08);
+}
+
+td:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.class-link {
+  color: #ffb31a;
+  font-weight: 800;
+}
+
+.icon-button {
+  width: 32px;
+  height: 28px;
+  margin-left: auto;
+}
+
+/* Edit / View buttons in students table */
+.student-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.edit-btn {
+  border-color: rgba(255, 179, 26, 0.5);
+  color: #ffb31a;
+  background: rgba(255, 179, 26, 0.1);
+}
+
+.edit-btn:hover {
+  background: rgba(255, 179, 26, 0.2);
+}
+
+.view-btn {
+  border-color: rgba(94, 194, 255, 0.5);
+  color: #5ec2ff;
+  background: rgba(94, 194, 255, 0.1);
+}
+
+.view-btn:hover {
+  background: rgba(94, 194, 255, 0.2);
+}
+
+.students-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.search-box {
+  position: relative;
+  width: min(260px, 100%);
+}
+
+.search-box input {
+  padding-right: 42px;
+}
+
+.search-box svg {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  transform: translateY(-50%);
+  color: #b6c5d9;
+}
+
+.empty-state {
+  height: 56px;
+  color: #aebbd0;
+  text-align: center;
+}
+
+/* Modal overlay for Edit / View */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 30px 20px;
+  background: rgba(2, 7, 14, 0.88);
+  overflow-y: auto;
+}
+
+.modal-box {
+  width: min(1020px, 100%);
+  border: 1px solid rgba(141, 165, 202, 0.28);
+  border-radius: 12px;
+  padding: 32px 36px 28px;
+  background: linear-gradient(145deg, rgba(15, 31, 55, 0.99), rgba(8, 18, 32, 0.99));
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.6);
+}
+
+.modal-box .modal-header h3 {
+  font-size: 18px;
+}
+
+/* 5-column grid inside modal edit form */
+.modal-form-grid {
+  grid-template-columns: repeat(5, minmax(140px, 1fr)) !important;
+  gap: 18px !important;
+}
+
+/* fee grid inside modal: 4 equal columns, inputs not cramped */
+.modal-box .fee-grid {
+  grid-template-columns: repeat(4, minmax(200px, 1fr));
+  gap: 18px;
+}
+
+.modal-box .fee-card {
+  padding: 20px;
+}
+
+.modal-box .fee-inputs {
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.modal-box .fee-inputs input {
+  min-height: 42px;
+  font-size: 15px;
+}
+
+.modal-cancel-btn {
+  min-height: 43px;
+  padding: 0 20px;
+  border: 1px solid rgba(141, 165, 202, 0.3);
+  border-radius: 6px;
+  color: #b8c5d8;
+  background: transparent;
+  font-weight: 700;
+}
+
+.modal-cancel-btn:hover {
+  background: rgba(141, 165, 202, 0.1);
+}
+
+/* View student info grid */
+.view-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.view-info-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 7px;
+  background: rgba(23, 42, 70, 0.7);
+}
+
+.view-info-item span {
+  color: #b4c2d6;
+  font-size: 12px;
+}
+
+.view-info-item b {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.fee-details {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  width: min(580px, calc(100vw - 40px));
+  border: 1px solid rgba(141, 165, 202, 0.24);
+  border-radius: 8px;
+  padding: 20px;
+  background: linear-gradient(145deg, rgba(15, 31, 55, 0.98), rgba(8, 18, 32, 0.98));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+}
+
+.modal-header,
+.modal-actions,
+.totals-row {
+  display: flex;
+  align-items: center;
+}
+
+.modal-header {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.close-button {
+  width: 32px;
+  height: 32px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.fee-row {
+  display: grid;
+  grid-template-columns: 48px 1.45fr 1fr 1fr;
+  gap: 14px;
+  align-items: center;
+  min-height: 76px;
+  margin-bottom: 9px;
+  padding: 12px;
+  border-radius: 7px;
+  background: rgba(23, 42, 70, 0.7);
+}
+
+.fee-row div:not(.fee-icon) {
+  display: grid;
+  gap: 4px;
+}
+
+.fee-row span,
+.totals-row span {
+  color: #b4c2d6;
+  font-size: 12px;
+}
+
+.fee-row b,
+.totals-row strong {
+  color: #ffffff;
+}
+
+.fee-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+}
+
+.fee-icon.tuition {
+  border: 1px solid #ffb31a;
+  color: #ffb31a;
+}
+
+.fee-icon.books {
+  border: 1px solid #2bd66f;
+  color: #2bd66f;
+}
+
+.fee-icon.dress {
+  border: 1px solid #a64dff;
+  color: #a64dff;
+}
+
+.fee-icon.bus {
+  border: 1px solid #5ec2ff;
+  color: #5ec2ff;
+}
+
+.totals-row {
+  justify-content: space-between;
+  padding: 14px 20px;
+}
+
+.totals-row div {
+  display: grid;
+  gap: 5px;
+}
+
+.modal-actions {
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.modal-actions button {
+  flex: 1;
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(141, 165, 202, 0.22);
+  border-radius: 6px;
+  color: #ffffff;
+  background: rgba(8, 18, 32, 0.72);
+  font-weight: 800;
+}
+
+.modal-actions .primary-button {
+  color: #07111f;
+}
+
+.receipt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(2, 7, 14, 0.82);
+  overflow: auto;
+}
+
+.receipt-toolbar {
+  width: min(900px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  color: #ffffff;
+}
+
+.receipt-toolbar div {
+  display: flex;
+  gap: 10px;
+}
+
+.receipt-toolbar button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 179, 26, 0.5);
+  border-radius: 6px;
+  padding: 0 13px;
+  color: #ffb31a;
+  background: rgba(9, 20, 38, 0.95);
+  font-weight: 800;
+}
+
+.receipt-print-area {
+  width: min(900px, 100%);
+  color: #000000;
+}
+
+.receipt-paper {
+  width: 900px;
+  min-height: 560px;
+  border: 1px solid #000000;
+  background: #ffffff;
+  font-family: "Times New Roman", Times, serif;
+  color: #000000;
+}
+
+.receipt-head {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: start;
+  border-bottom: 1px solid #000000;
+}
+
+.receipt-logo {
+  height: 120px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  margin: 4px;
+  background: #e5f7d4;
+  color: #b81717;
+  font-family: Arial, sans-serif;
+  font-weight: 900;
+}
+
+.receipt-logo span {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #d52121;
+  border-radius: 50%;
+  font-size: 24px;
+}
+
+.receipt-logo small {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.school-copy {
+  padding: 8px 10px 4px;
+  text-align: center;
+}
+
+.school-copy h1 {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.school-copy h2 {
+  margin: 5px 0;
+  font-size: 19px;
+}
+
+.school-copy p {
+  margin: 4px 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.receipt-meta,
+.receipt-student,
+.receipt-months {
+  display: grid;
+  align-items: center;
+  padding: 9px 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.receipt-meta {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.receipt-student {
+  grid-template-columns: 1.5fr 110px 1fr;
+  row-gap: 8px;
+}
+
+.receipt-student u {
+  display: inline-block;
+  min-width: 250px;
+  text-underline-offset: 3px;
+}
+
+.receipt-months {
+  grid-template-columns: 1fr 210px;
+  border-bottom: 1px solid #000000;
+}
+
+.receipt-table {
+  table-layout: fixed;
+  border-collapse: collapse;
+  width: 100%;
+  border-bottom: 1px solid #000000;
+}
+
+.receipt-table th,
+.receipt-table td {
+  height: 28px;
+  border-bottom: 0;
+  color: #000000;
+  background: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.receipt-table th {
+  height: 36px;
+  border-bottom: 1px solid #000000;
+  font-family: "Times New Roman", Times, serif;
+  text-transform: none;
+  text-align: center;
+}
+
+.receipt-table .sr-col {
+  width: 50px;
+}
+
+.receipt-table .amount-col {
+  width: 125px;
+}
+
+.receipt-table .pending-col {
+  width: 145px;
+}
+
+.receipt-table th:first-child,
+.receipt-table td:first-child {
+  justify-content: center;
+  border-right: 1px solid #000000;
+  text-align: center;
+}
+
+.receipt-table th:nth-child(2),
+.receipt-table td:nth-child(2),
+.receipt-table th:nth-child(3),
+.receipt-table td:nth-child(3) {
+  border-right: 1px solid #000000;
+}
+
+.receipt-table th:nth-child(3),
+.receipt-table td:nth-child(3),
+.receipt-table th:last-child,
+.receipt-table td:last-child {
+  text-align: center;
+}
+
+.receipt-table td:nth-child(2) {
+  padding-left: 42px;
+}
+
+.receipt-summary {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  border-top: 1px solid #000000;
+  border-bottom: 3px double #000000;
+  padding: 4px 12px;
+  font-size: 16px;
+}
+
+.receipt-summary p {
+  margin: 4px 0;
+}
+
+.receipt-summary > div:last-child {
+  text-align: right;
+}
+
+.receipt-date {
+  margin-top: 25px !important;
+  text-align: center;
+}
+
+.receipt-footer {
+  padding: 12px 14px;
+  font-size: 15px;
+}
+
+.receipt-footer div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 32px;
+}
+
+.hm-signature {
+  display: grid;
+  justify-items: center;
+  min-width: 170px;
+  color: #000000;
+  font-size: 14px;
+  text-align: center;
+}
+
+.hm-signature img {
+  width: 155px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.hm-signature b {
+  margin-top: 5px;
+  font-size: 13px;
+}
+
+@media (max-width: 1280px) {
+  .form-grid {
+    grid-template-columns: repeat(3, minmax(130px, 1fr));
+  }
+
+  .fee-grid {
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 1180px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+  }
+
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+  }
+
+  .fee-grid {
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .topbar,
+  .content-grid,
+  .sidebar {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .admin-copy {
+    display: none;
+  }
+
+  .panel,
+  .student-form {
+    padding: 16px;
+  }
+
+  .form-grid,
+  .fee-inputs,
+  .modal-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .fee-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .modal-box .fee-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .modal-box {
+    padding: 20px 16px !important;
+  }
+
+  .students-header,
+  .form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  th,
+  td {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  .fee-details {
+    right: 10px;
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+    overflow: auto;
+  }
+
+  .fee-row {
+    grid-template-columns: 44px 1fr;
+  }
+
+  .totals-row,
+  .modal-actions,
+  .receipt-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .receipt-head {
+    grid-template-columns: 90px 1fr;
+  }
+
+  .school-copy h1 {
+    font-size: 22px;
+  }
+
+  .school-copy h2,
+  .school-copy p {
+    font-size: 14px;
+  }
+
+  .view-info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .student-actions {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
+
+  html,
+  body {
+    width: 210mm !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  #root,
+  .app-shell,
+  .main-area {
+    display: block !important;
+    width: auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .sidebar,
+  .topbar,
+  .content-grid,
+  .fee-details,
+  .notice-bar,
+  .modal-overlay {
+    display: none !important;
+  }
+
+  .receipt-toolbar,
+  .receipt-toolbar * {
+    display: none !important;
+  }
+
+  .receipt-overlay {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .receipt-print-area {
+    display: block !important;
+    width: 198mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+
+  .receipt-paper {
+    width: 198mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    page-break-after: avoid;
+    page-break-before: avoid;
+    page-break-inside: avoid;
+    break-after: avoid;
+    break-before: avoid;
+    break-inside: avoid;
+  }
+
+  .receipt-head {
+    grid-template-columns: 30mm minmax(0, 1fr) !important;
+  }
+
+  .receipt-logo {
+    height: 26mm !important;
+    margin: 1mm !important;
+  }
+
+  .receipt-logo span {
+    width: 13mm !important;
+    height: 13mm !important;
+    font-size: 10px !important;
+  }
+
+  .receipt-logo small {
+    font-size: 7px !important;
+  }
+
+  .school-copy {
+    padding: 1.5mm 2mm 1mm !important;
+  }
+
+  .school-copy h1 {
+    font-size: 21pt !important;
+    line-height: 1.05 !important;
+    white-space: nowrap !important;
+  }
+
+  .school-copy h2 {
+    margin: 1mm 0 !important;
+    font-size: 12pt !important;
+  }
+
+  .school-copy p {
+    margin: 0.8mm 0 !important;
+    font-size: 10.5pt !important;
+  }
+
+  .receipt-meta,
+  .receipt-student,
+  .receipt-months {
+    padding: 2mm 3mm !important;
+    font-size: 9.5pt !important;
+  }
+
+  .receipt-table th,
+  .receipt-table td {
+    height: 6.5mm !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 9.5pt !important;
+  }
+
+  .receipt-table th {
+    height: 8mm !important;
+  }
+
+  .receipt-table .sr-col {
+    width: 11mm !important;
+  }
+
+  .receipt-table .amount-col {
+    width: 28mm !important;
+  }
+
+  .receipt-table .pending-col {
+    width: 32mm !important;
+  }
+
+  .receipt-table td:nth-child(2) {
+    padding-left: 10mm !important;
+  }
+
+  .receipt-summary {
+    padding: 1mm 3mm !important;
+    font-size: 9.5pt !important;
+  }
+
+  .receipt-summary p {
+    margin: 0.8mm 0 !important;
+  }
+
+  .receipt-date {
+    margin-top: 5mm !important;
+  }
+
+  .receipt-footer {
+    padding: 2mm 4mm !important;
+    font-size: 9pt !important;
+  }
+
+  .receipt-footer div {
+    margin-top: 4mm !important;
+  }
+
+  .hm-signature {
+    min-width: 40mm !important;
+    font-size: 8.5pt !important;
+  }
+
+  .hm-signature img {
+    width: 36mm !important;
+    height: 14mm !important;
+  }
+
+  .hm-signature b {
+    margin-top: 1.5mm !important;
+    font-size: 8.5pt !important;
+  }
+} 
