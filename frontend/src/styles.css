@@ -36,36 +36,47 @@ button {
   min-height: 100vh;
 }
 
+/* ── Sidebar ── */
 .sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 26px 20px;
+  padding: 26px 20px 16px;
   border-right: 1px solid rgba(141, 165, 202, 0.22);
   background:
     linear-gradient(180deg, rgba(9, 20, 38, 0.96), rgba(6, 14, 26, 0.94)),
     url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05'%3E%3Cpath d='M16 20h24v18H16zM72 72h28v20H72zM23 83l20 12 20-12M76 14l22 11-22 11-22-11z'/%3E%3C/g%3E%3C/svg%3E");
+  /* FIX: allow scroll so bottom content never breaks */
+  overflow-y: auto;
+  overflow-x: hidden;
 }
+
+/* hide scrollbar track but keep scroll ability */
+.sidebar::-webkit-scrollbar { width: 0; }
+.sidebar { scrollbar-width: none; }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 38px;
+  flex-shrink: 0;
 }
 
 .brand svg {
   color: #5ec2ff;
+  flex-shrink: 0;
 }
 
 .brand strong {
   display: block;
   color: #ffb91f;
-  font-size: 25px;
-  line-height: 1;
+  font-size: 22px;
+  line-height: 1.1;
   text-transform: uppercase;
+  word-break: break-word;
 }
 
 .brand span {
@@ -75,6 +86,17 @@ button {
   font-size: 11px;
   text-transform: uppercase;
 }
+
+/* nav area scrolls independently */
+.sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar-nav::-webkit-scrollbar { width: 0; }
+.sidebar-nav { scrollbar-width: none; }
 
 .nav-group {
   margin-bottom: 28px;
@@ -100,6 +122,10 @@ button {
   background: transparent;
   font-weight: 700;
   text-align: left;
+  /* FIX: prevent text overflow breaking layout */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-group button.active,
@@ -111,15 +137,20 @@ button {
 
 .quote-box {
   margin-top: auto;
-  min-height: 88px;
+  flex-shrink: 0;
+  min-height: 80px;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 18px;
+  padding: 16px 18px;
   border: 1px solid rgba(141, 165, 202, 0.22);
   border-radius: 7px;
   background: rgba(11, 25, 45, 0.72);
   color: #ffffff;
+  font-size: 13px;
+  line-height: 1.5;
+  /* FIX: never squash the quote box */
+  margin-top: 12px;
 }
 
 .quote-box svg {
@@ -236,6 +267,7 @@ button {
   background: rgba(255, 179, 26, 0.12);
   color: #ffe7ad;
   font-weight: 750;
+  margin: 16px 20px 0;
 }
 
 .notice-bar button {
@@ -501,6 +533,16 @@ td:first-child {
   background: rgba(94, 194, 255, 0.2);
 }
 
+.delete-btn {
+  border-color: rgba(255, 77, 109, 0.5);
+  color: #ff4d6d;
+  background: rgba(255, 77, 109, 0.1);
+}
+
+.delete-btn:hover {
+  background: rgba(255, 77, 109, 0.2);
+}
+
 .students-header {
   display: flex;
   align-items: flex-start;
@@ -529,6 +571,7 @@ td:first-child {
   height: 56px;
   color: #aebbd0;
   text-align: center;
+  display: table-cell !important;
 }
 
 /* Modal overlay for Edit / View */
@@ -633,6 +676,7 @@ td:first-child {
   padding: 20px;
   background: linear-gradient(145deg, rgba(15, 31, 55, 0.98), rgba(8, 18, 32, 0.98));
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+  z-index: 20;
 }
 
 .modal-header,
@@ -747,6 +791,8 @@ td:first-child {
 
 .modal-actions .primary-button {
   color: #07111f;
+  background: linear-gradient(180deg, #ffc133, #ff9f0f);
+  border: 0;
 }
 
 .receipt-overlay {
@@ -997,14 +1043,271 @@ td:first-child {
 }
 
 .hm-signature img {
-  width: 155px;
-  height: 64px;
+  width: 180px;
+  height: 72px;
   object-fit: contain;
+  object-position: center;
+  display: block;
+  /* mix-blend-mode removed: it caused the signature to disappear
+     in Chrome's print preview. Plain display works fine since the
+     PNG already has a transparent/white background that matches
+     the receipt paper. */
 }
 
 .hm-signature b {
-  margin-top: 5px;
+  margin-top: 4px;
   font-size: 13px;
+  border-top: 1px solid #000;
+  padding-top: 4px;
+  width: 100%;
+  text-align: center;
+}
+
+/* ═══════════════════════════════════════════════════════
+   NEW: Fee Reports Page
+════════════════════════════════════════════════════════ */
+
+.report-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.report-card {
+  border: 1px solid rgba(141, 165, 202, 0.2);
+  border-radius: 8px;
+  padding: 16px;
+  background: rgba(15, 31, 55, 0.78);
+}
+
+.report-card-icon { margin-bottom: 8px; }
+
+.report-card-label {
+  font-size: 11px;
+  color: #8b9ab0;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.report-card-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  margin: 7px 0 4px;
+}
+
+.report-card-sub {
+  font-size: 12px;
+  color: #8b9ab0;
+}
+
+.pct-card .report-card-value { font-size: 24px; }
+
+.pct-bar-wrap { margin-top: 8px; }
+
+.pct-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(141, 165, 202, 0.15);
+  overflow: hidden;
+}
+
+.pct-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb31a, #ff9f0f);
+  transition: width 0.5s;
+}
+
+.report-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.report-filters input,
+.report-filters select {
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.report-filters select { min-width: 140px; }
+
+/* Status badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-paid    { background: rgba(43, 214, 111, 0.12); color: #2bd66f; border: 1px solid rgba(43, 214, 111, 0.3); }
+.status-unpaid  { background: rgba(255, 77, 109, 0.12);  color: #ff4d6d; border: 1px solid rgba(255, 77, 109, 0.3); }
+.status-partial { background: rgba(255, 179, 26, 0.12);  color: #ffb31a; border: 1px solid rgba(255, 179, 26, 0.35); }
+
+/* Charts */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.chart-box {
+  border: 1px solid rgba(141, 165, 202, 0.18);
+  border-radius: 8px;
+  padding: 16px;
+  background: rgba(15, 31, 55, 0.6);
+}
+
+.chart-title {
+  font-size: 13px;
+  color: #8b9ab0;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.mini-bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 88px;
+}
+
+.mini-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.mini-bar-fill {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+}
+
+.mini-bar-label {
+  font-size: 10px;
+  color: #8b9ab0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   NEW: Payments Page
+════════════════════════════════════════════════════════ */
+
+.pay-search-box {
+  border: 1px solid rgba(141, 165, 202, 0.2);
+  border-radius: 8px;
+  padding: 18px 20px;
+  background: rgba(15, 31, 55, 0.5);
+  margin-bottom: 18px;
+}
+
+.pay-student-card {
+  border: 1px solid rgba(255, 179, 26, 0.25);
+  border-radius: 8px;
+  padding: 18px 20px;
+  background: rgba(15, 31, 55, 0.72);
+  margin-bottom: 18px;
+}
+
+.pay-student-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.pay-student-name  { display: block; font-size: 16px; font-weight: 800; color: #fff; }
+.pay-student-meta  { display: block; font-size: 13px; color: #8b9ab0; margin-top: 3px; }
+
+.pay-fee-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pay-tile {
+  border: 1px solid;
+  border-radius: 7px;
+  padding: 12px;
+  background: rgba(23, 42, 70, 0.6);
+  display: grid;
+  gap: 4px;
+}
+
+.pay-tile span   { font-size: 11px; color: #8b9ab0; font-weight: 700; text-transform: uppercase; }
+.pay-tile strong { font-size: 18px; font-weight: 800; }
+
+.pay-fee-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.pay-fee-row-item {
+  display: grid;
+  grid-template-columns: 100px 1fr 1fr 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 7px;
+  background: rgba(23, 42, 70, 0.5);
+  font-size: 13px;
+}
+
+.pay-fee-row-item b { font-weight: 700; }
+
+.pay-fee-type-label {
+  font-weight: 800;
+  color: #ffb31a;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.pay-mini-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(141, 165, 202, 0.15);
+  overflow: hidden;
+}
+
+.pay-mini-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb31a, #ff9f0f);
+  transition: width 0.4s;
+}
+
+.pay-record-section {
+  border-top: 1px solid rgba(141, 165, 202, 0.18);
+  padding-top: 16px;
+}
+
+.pay-record-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════════════════════ */
+
+@media (max-width: 1400px) {
+  .report-summary-cards { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 1280px) {
@@ -1015,6 +1318,12 @@ td:first-child {
   .fee-grid {
     grid-template-columns: repeat(2, minmax(180px, 1fr));
   }
+
+  .pay-record-grid { grid-template-columns: 1fr 1fr; }
+  .pay-fee-tiles   { grid-template-columns: 1fr 1fr; }
+  .pay-fee-row-item { grid-template-columns: 80px 1fr 1fr; }
+  .pay-fee-row-item > :nth-child(4),
+  .pay-fee-row-item > :nth-child(5) { display: none; }
 }
 
 @media (max-width: 1180px) {
@@ -1034,6 +1343,9 @@ td:first-child {
   .fee-grid {
     grid-template-columns: repeat(2, minmax(180px, 1fr));
   }
+
+  .charts-row          { grid-template-columns: 1fr; }
+  .report-summary-cards { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 720px) {
@@ -1127,7 +1439,17 @@ td:first-child {
     flex-direction: column;
     gap: 4px;
   }
+
+  .report-summary-cards { grid-template-columns: 1fr; }
+  .pay-fee-tiles         { grid-template-columns: 1fr 1fr; }
+  .pay-record-grid       { grid-template-columns: 1fr; }
+  .pay-fee-row-item      { grid-template-columns: 1fr 1fr; }
+  .charts-row            { grid-template-columns: 1fr; }
 }
+
+/* ═══════════════════════════════════════════════════════
+   PRINT
+════════════════════════════════════════════════════════ */
 
 @media print {
   @page {
@@ -1300,17 +1622,292 @@ td:first-child {
   }
 
   .hm-signature {
-    min-width: 40mm !important;
+    min-width: 44mm !important;
     font-size: 8.5pt !important;
   }
 
   .hm-signature img {
-    width: 36mm !important;
-    height: 14mm !important;
+    width: 44mm !important;
+    height: 18mm !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    display: block !important;
+    /* mix-blend-mode removed — hides the image in print preview */
   }
 
   .hm-signature b {
-    margin-top: 1.5mm !important;
+    margin-top: 1mm !important;
     font-size: 8.5pt !important;
+    border-top: 0.3mm solid #000 !important;
+    padding-top: 1mm !important;
+    width: 100% !important;
+    text-align: center !important;
   }
+}
+
+/* ═══════════════════════════════════════════════════════
+   Bills History Page
+════════════════════════════════════════════════════════ */
+
+.bills-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+.bills-stat {
+  border: 1px solid rgba(141, 165, 202, 0.2);
+  border-radius: 8px;
+  padding: 14px 18px;
+  background: rgba(15, 31, 55, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bills-stat span {
+  font-size: 11px;
+  color: #8b9ab0;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.bills-stat strong {
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffb31a;
+  line-height: 1;
+}
+
+/* Table */
+.bills-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bills-row td {
+  background: rgba(7, 17, 31, 0.28);
+  transition: background 0.14s;
+}
+
+.bills-row:hover td,
+.bills-row-open td {
+  background: rgba(255, 179, 26, 0.08) !important;
+}
+
+/* Expand arrow */
+.expand-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: #8b9ab0;
+  transition: transform 0.2s;
+}
+
+.expand-arrow.expanded {
+  transform: rotate(90deg);
+  color: #ffb31a;
+}
+
+/* Expanded detail row */
+.bills-detail-row td {
+  background: rgba(15, 31, 55, 0.6) !important;
+  padding: 0 !important;
+}
+
+.bills-detail-box {
+  padding: 20px 24px;
+  border-left: 3px solid #ffb31a;
+  border-bottom: 1px solid rgba(141, 165, 202, 0.14);
+  animation: slideDown 0.18s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.bills-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.bills-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffb31a, #ff9f0f);
+  color: #07111f;
+  font-size: 18px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* Payment detail tiles inside expanded row */
+.bills-detail-payment {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 8px;
+  background: rgba(23, 42, 70, 0.5);
+}
+
+.bills-detail-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bills-detail-tile span {
+  font-size: 11px;
+  color: #8b9ab0;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.bills-detail-tile strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+/* Fee breakdown grid */
+.bills-fee-breakdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.bills-fee-item {
+  background: rgba(23, 42, 70, 0.5);
+  border-radius: 7px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bills-fee-name {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.bills-fee-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bills-fee-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(141, 165, 202, 0.15);
+  overflow: hidden;
+}
+
+.bills-fee-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s;
+}
+
+.bills-fee-nums {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #b4c2d6;
+}
+
+.bills-fee-nums b {
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Responsive */
+@media (max-width: 1280px) {
+  .bills-fee-breakdown { grid-template-columns: 1fr 1fr; }
+  .bills-detail-payment { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 720px) {
+  .bills-summary-strip  { grid-template-columns: 1fr 1fr; }
+  .bills-fee-breakdown  { grid-template-columns: 1fr 1fr; }
+  .bills-detail-payment { grid-template-columns: 1fr 1fr; }
+  .bills-detail-header  { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+
+
+.bills-table td:first-child {
+  display: table-cell;
+  text-align: center;
+  gap: 0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RECEIPT FIXES — consolidated, paste this whole block once
+   at the bottom of styles.css
+════════════════════════════════════════════════════════ */
+
+/* 1. Top border above the Sr./Particulars/Amount header row */
+.receipt-table {
+  border-top: 1px solid #000000;
+}
+
+/* 2. Logo circle wrapper (clipping lives here, not on the <img> itself --
+      avoids a Chrome print-rendering bug where border-radius + object-fit
+      directly on an <img> can fail to print). */
+.receipt-logo-circle { 
+  width: 58px; 
+  height: 58px; 
+  border-radius: 50%; 
+  overflow: hidden; 
+  border: 3px solid #d52121; 
+  background: #e5f7d4; 
 } 
+
+.receipt-logo-photo { 
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; 
+  display: block; 
+}
+
+
+/* 3. Align the "Receipt No./DATE/GR No." row with the "Name/Std./Div." row */
+.receipt-student {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* 4. Fee Details panel needs to scroll on desktop so action buttons
+      (Receipt, etc.) aren't pushed off-screen for students with several
+      fee rows. */
+.fee-details {
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+/* 5. PRINT-SPECIFIC RULES */
+@media print {
+  /* Force every bit of receipt text to black, regardless of any color
+     inherited from the app's dashboard theme (blue/gold accents). */
+  .receipt-paper,
+  .receipt-paper * {
+    color: #000000 !important;
+  }
+
+  .receipt-logo-circle {
+    width: 22mm !important;
+    height: 22mm !important;
+    border: 0.6mm solid #d52121 !important;
+  }
+}
