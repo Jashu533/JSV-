@@ -5,7 +5,7 @@ import { currency, numberValue, studentTotals } from "../../utils/helpers";
 import SummaryCard from "./SummaryCard";
 import DonutChart from "./DonutChart";
 
-export default function FeeReportsPage({ students, classes }) {
+export default function FeeReportsPage({ students, classes, payments }) {
   const filtered = students;
 
   // Summary totals
@@ -21,10 +21,21 @@ export default function FeeReportsPage({ students, classes }) {
   );
   const collectionPct = summary.total > 0 ? ((summary.paid / summary.total) * 100).toFixed(1) : 0;
 
-  // Mini bar chart data
-  const months = ["Apr", "May", "Jun", "Jul", "Aug", "Sep"];
-  const monthVals = [12000, 18000, 15000, 21000, 19000, summary.paid];
-  const maxMonth = Math.max(...monthVals) || 1;
+  const now = new Date();
+  const monthlyPayments = new Map();
+  for (const payment of payments) {
+    const month = payment.date?.slice(0, 7);
+    monthlyPayments.set(month, (monthlyPayments.get(month) || 0) + numberValue(payment.amount));
+  }
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const month = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+    const key = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
+    return {
+      label: month.toLocaleDateString("en", { month: "short" }),
+      amount: monthlyPayments.get(key) || 0,
+    };
+  });
+  const maxMonth = Math.max(...months.map(({ amount }) => amount)) || 1;
 
   const classVals = classes.map((c) =>
     students.filter((s) => s.class_name === c.class_name).reduce((a, s) => a + studentTotals(s).paid, 0)
@@ -132,21 +143,20 @@ export default function FeeReportsPage({ students, classes }) {
 
         {/* Charts */}
         <div className="charts-row">
-          {/* Monthly */}
-          {/* <div className="chart-box">
+          <div className="chart-box">
             <h4 className="chart-title">📅 Monthly Fee Collection</h4>
             <div className="mini-bar-chart">
-              {months.map((m, i) => (
-                <div key={m} className="mini-bar-col">
+              {months.map(({ label, amount }) => (
+                <div key={label} className="mini-bar-col" title={`${label} ${currency(amount)}`}>
                   <div
                     className="mini-bar-fill"
-                    style={{ height: `${(monthVals[i] / maxMonth) * 72}px`, background: "linear-gradient(180deg,#ffb31a,#ff9f0f)" }}
+                    style={{ height: `${(amount / maxMonth) * 72}px`, background: "linear-gradient(180deg,#ffb31a,#ff9f0f)" }}
                   />
-                  <div className="mini-bar-label">{m}</div>
+                  <div className="mini-bar-label" aria-label={`${label} ${currency(amount)}`}>{label}</div>
                 </div>
               ))}
             </div>
-          </div> */}
+          </div>
 
           {/* Class-wise */}
           <div className="chart-box">

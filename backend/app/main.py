@@ -1,9 +1,13 @@
+from datetime import datetime, timezone
+from decimal import Decimal
+
 from bson import ObjectId
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from pymongo.errors import OperationFailure
 
 from app.config import settings
-from app.database import classes_collection, students_collection, payments_collection
+from app.database import bills_collection, classes_collection, client, payments_collection, students_collection
 from app.models import ClassCreate, ClassUpdate, StudentCreate, StudentUpdate, PaymentCreate, PaymentUpdate
 from app.utils import compute_fee_totals, serialize_document
 
@@ -184,12 +188,25 @@ async def update_student(student_id: str, payload: StudentUpdate) -> dict:
     if not ObjectId.is_valid(student_id):
         raise HTTPException(status_code=400, detail="Invalid student id")
     updates = {key: value for key, value in payload.model_dump(exclude_unset=True).items()}
+    revision = updates.pop("fees_revision", None)
+    query = {"_id": ObjectId(student_id)}
     if "fees" in updates:
+        if updates["fees"] is None:
+            raise HTTPException(status_code=422, detail="Fees cannot be null")
         updates["fees"] = compute_fee_totals(updates["fees"])
+        if revision == 0:
+            query["$or"] = [{"fees_revision": 0}, {"fees_revision": {"$exists": False}}]
+        elif revision is not None:
+            query["fees_revision"] = revision
     if not updates:
         raise HTTPException(status_code=400, detail="No updates provided")
-    result = await students_collection.update_one({"_id": ObjectId(student_id)}, {"$set": updates})
+    update = {"$set": updates}
+    if "fees" in updates:
+        update["$inc"] = {"fees_revision": 1}
+    result = await students_collection.update_one(query, update)
     if result.matched_count == 0:
+        if "fees" in updates and revision is not None and await students_collection.find_one({"_id": query["_id"]}):
+            raise HTTPException(status_code=409, detail="Fees changed since this form was opened. Reopen the form and retry.")
         raise HTTPException(status_code=404, detail="Student not found")
     updated = await students_collection.find_one({"_id": ObjectId(student_id)})
     return serialize_document(updated)
@@ -220,39 +237,137 @@ async def get_payments(
     return [serialize_document(item) async for item in cursor]
 
 
+async def run_payment_transaction(operation):
+    try:
+        async with await client.start_session() as session:
+            return await session.with_transaction(operation)
+    except OperationFailure as error:
+        if error.code == 20:
+            raise HTTPException(status_code=503, detail="Payment writes require a MongoDB replica set") from error
+        raise
+
+
+async def adjust_student_fees(payment: dict, change: Decimal, session) -> dict:
+    student_id = payment.get("studentId", "")
+    if not ObjectId.is_valid(student_id):
+        raise HTTPException(status_code=400, detail="Invalid student id")
+    student = await students_collection.find_one({"_id": ObjectId(student_id)}, session=session)
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    fee_type = payment.get("feeType")
+    if fee_type not in {"tuition", "books", "dress", "bus"}:
+        raise HTTPException(status_code=422, detail="Invalid fee type")
+    fees = student.get("fees") or {}
+    fee = fees.get(fee_type) or {}
+    total = Decimal(str(fee.get("total", 0)))
+    paid = Decimal(str(fee.get("paid", 0))) + change
+    if paid < 0 or (change > 0 and paid > total):
+        raise HTTPException(status_code=409, detail="Payment would make the fee balance invalid")
+    await students_collection.update_one(
+        {"_id": student["_id"]},
+        {"$set": {f"fees.{fee_type}": {
+            **fee, "total": float(total), "paid": float(paid),
+            "balance": float(max(total - paid, 0)),
+        }}, "$inc": {"fees_revision": 1}},
+        session=session,
+    )
+    return student
+
+
 @app.post("/payments", status_code=201)
 async def create_payment(payload: PaymentCreate) -> dict:
-    data = payload.model_dump()
-    count = await payments_collection.count_documents({})
-    data["receiptNo"] = f"PAY{str(count + 1001).zfill(5)}"
-    result = await payments_collection.insert_one(data)
-    created = await payments_collection.find_one({"_id": result.inserted_id})
-    return serialize_document(created)
+    data = payload.model_dump(mode="json")
+    request_id = data.pop("request_id")
+    payment_id = ObjectId(payload.request_id.hex[:24]) if payload.request_id else ObjectId()
+
+    async def record(session):
+        if request_id:
+            existing = await payments_collection.find_one({"_id": payment_id}, session=session)
+            if existing:
+                if existing.get("request_id") != request_id or any(
+                    existing[key] != data[key] for key in ("studentId", "feeType", "amount", "date", "method")
+                ):
+                    raise HTTPException(status_code=409, detail="Payment request ID has already been used")
+                return serialize_document(existing)
+        student = await adjust_student_fees(data, Decimal(str(data["amount"])), session)
+        payment = {
+            **data,
+            "_id": payment_id,
+            "receiptNo": f"PAY-{payment_id}",
+            "request_id": request_id,
+            "studentName": student["name"],
+            "class_name": student["class_name"],
+            "division": student.get("division"),
+            "roll_number": student["roll_number"],
+        }
+        await payments_collection.insert_one(payment, session=session)
+        return serialize_document(payment)
+
+    return await run_payment_transaction(record)
 
 
 @app.patch("/payments/{payment_id}")
 async def update_payment(payment_id: str, payload: PaymentUpdate) -> dict:
     if not ObjectId.is_valid(payment_id):
         raise HTTPException(status_code=400, detail="Invalid payment id")
-    updates = {k: v for k, v in payload.model_dump(exclude_unset=True).items()}
+    updates = payload.model_dump(mode="json", exclude_none=True)
     if not updates:
         raise HTTPException(status_code=400, detail="No updates provided")
-    result = await payments_collection.update_one(
-        {"_id": ObjectId(payment_id)}, {"$set": updates}
-    )
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Payment not found")
-    updated = await payments_collection.find_one({"_id": ObjectId(payment_id)})
-    return serialize_document(updated)
+    query = {"_id": ObjectId(payment_id)}
+
+    async def update(session):
+        payment = await payments_collection.find_one(query, session=session)
+        if not payment:
+            raise HTTPException(status_code=404, detail="Payment not found")
+        if "amount" in updates:
+            change = Decimal(str(updates["amount"])) - Decimal(str(payment["amount"]))
+            if change:
+                await adjust_student_fees(payment, change, session)
+        await payments_collection.update_one(query, {"$set": updates}, session=session)
+        return serialize_document({**payment, **updates})
+
+    return await run_payment_transaction(update)
 
 
 @app.delete("/payments/{payment_id}", status_code=204)
 async def delete_payment(payment_id: str) -> None:
     if not ObjectId.is_valid(payment_id):
         raise HTTPException(status_code=400, detail="Invalid payment id")
-    result = await payments_collection.delete_one({"_id": ObjectId(payment_id)})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Payment not found")
+    query = {"_id": ObjectId(payment_id)}
+
+    async def remove(session):
+        payment = await payments_collection.find_one(query, session=session)
+        if not payment:
+            raise HTTPException(status_code=404, detail="Payment not found")
+        await adjust_student_fees(payment, -Decimal(str(payment["amount"])), session)
+        await payments_collection.delete_one(query, session=session)
+
+    await run_payment_transaction(remove)
+
+
+@app.get("/bills")
+async def get_bills() -> list[dict]:
+    cursor = bills_collection.find({}).sort("issuedAt", -1)
+    return [serialize_document(item) async for item in cursor]
+
+
+@app.post("/students/{student_id}/bills", status_code=201)
+async def issue_bill(student_id: str) -> dict:
+    student = await get_student(student_id)
+    bill_id = ObjectId()
+    bill = {
+        "_id": bill_id,
+        "receiptNo": f"BILL-{bill_id}",
+        "studentId": student_id,
+        "studentName": student["name"],
+        "class_name": student["class_name"],
+        "division": student.get("division"),
+        "roll_number": student["roll_number"],
+        "issuedAt": datetime.now(timezone.utc).isoformat(),
+        "student": student,
+    }
+    await bills_collection.insert_one(bill)
+    return serialize_document(bill)
 
 
 # ── Reports ────────────────────────────────────────────────────────────────────

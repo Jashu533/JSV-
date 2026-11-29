@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ChevronRight, User, Printer, CalendarDays } from "lucide-react";
 import { Panel, SectionTitle } from "../shared";
 
-export default function BillsHistoryPage({ students, payments, onReceiptOpen }) {
+export default function BillsHistoryPage({ students, payments, bills, onReceiptOpen }) {
   const [expandedId, setExpandedId] = useState(null);
   const [billLog, setBillLog] = useState([]); // { studentId, studentName, class_name, division, roll_number, printedAt }
 
@@ -38,15 +38,16 @@ export default function BillsHistoryPage({ students, payments, onReceiptOpen }) 
     }));
 
     // From manual bill prints (logged separately)
-    const fromLog = billLog.map((b) => ({
+    const fromLog = [...bills, ...billLog].map((b) => ({
       ...b,
+      printedAt: b.issuedAt || b.printedAt,
       type: "print",
       receiptNo: b.receiptNo || "BILL-" + b.studentId?.slice(-5),
-      student: students.find((s) => s.id === b.studentId) || null,
+      student: b.student || students.find((s) => s.id === b.studentId) || null,
     }));
 
     return [...fromPayments, ...fromLog].sort((a, b) => new Date(b.printedAt) - new Date(a.printedAt));
-  }, [payments, billLog, students]);
+  }, [payments, bills, billLog, students]);
 
   const filtered = allEntries;
 
@@ -56,22 +57,7 @@ export default function BillsHistoryPage({ students, payments, onReceiptOpen }) 
 
   function handlePrintReceipt(entry) {
     if (entry.student) {
-      onReceiptOpen(entry.student, false);
-      // Log this print action
-      const log = {
-        id: "LOG-" + Date.now(),
-        studentId: entry.studentId,
-        studentName: entry.studentName,
-        class_name: entry.class_name,
-        division: entry.division,
-        roll_number: entry.roll_number,
-        printedAt: new Date().toISOString().split("T")[0],
-        receiptNo: "BILL-" + entry.studentId?.slice(-5),
-        type: "print",
-      };
-      const updated = [log, ...billLog];
-      setBillLog(updated);
-      localStorage.setItem("jsv_bill_log", JSON.stringify(updated));
+      onReceiptOpen(entry.student, false, entry.type === "print" ? entry : null);
     }
   }
 
@@ -100,7 +86,7 @@ export default function BillsHistoryPage({ students, payments, onReceiptOpen }) 
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan="9" className="empty-state">
-                    No bill history found. Bills appear here after payments are recorded or receipts are printed.
+                    No bill history found. Bills appear here after payments are recorded or bills are issued.
                   </td>
                 </tr>
               )}
@@ -149,7 +135,7 @@ export default function BillsHistoryPage({ students, payments, onReceiptOpen }) 
                             disabled={!student}
                             title={student ? "Open receipt" : "Student data not found"}
                           >
-                            <Printer size={13} /> Receipt
+                            <Printer size={13} /> {entry.type === "payment" ? "Issue bill" : "Receipt"}
                           </button>
                         </div>
                       </td>
@@ -175,7 +161,7 @@ export default function BillsHistoryPage({ students, payments, onReceiptOpen }) 
                                 className={`status-badge ${entry.type === "payment" ? "status-paid" : "status-partial"}`}
                                 style={{ fontSize: 13 }}
                               >
-                                {entry.type === "payment" ? "Payment Receipt" : "Bill Print"}
+                                {entry.type === "payment" ? "Payment Receipt" : "Issued Bill"}
                               </span>
                             </div>
 

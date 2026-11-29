@@ -9,3 +9,5 @@ database = client[settings.mongodb_db]
 students_collection = database["students"]
 classes_collection = database["classes"]
 payments_collection = database["payments"]
+
+bills_collection = database["bills"]

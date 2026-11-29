@@ -1,30 +1,21 @@
-import React, { useEffect, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Search, User, X, CreditCard, CheckCircle, Pencil, Printer, Trash2 } from "lucide-react";
 import { api } from "../../api";
 import { Panel, SectionTitle, Field } from "../shared";
 import { currency, numberValue, studentTotals } from "../../utils/helpers";
 import EditPaymentModal from "./EditPaymentModal";
 
-export default function PaymentsPage({ students, payments, onPaymentsChange, onStudentsChange }) {
+export default function PaymentsPage({ students, payments, onPaymentsChange, onStudentChange }) {
   const [paySearch, setPaySearch] = useState("");
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [amount, setAmount] = useState("");
-  const [payDate, setPayDate] = useState(new Date().toISOString().split("T")[0]);
+  const [payDate, setPayDate] = useState(new Date().toLocaleDateString("sv-SE"));
   const [payMethod, setPayMethod] = useState("Cash");
   const [payFeeType, setPayFeeType] = useState("tuition");
   const [editPayment, setEditPayment] = useState(null);
   const [histSearch, setHistSearch] = useState("");
   const [saving, setSaving] = useState(false);
-
-  // Load all payments from MongoDB on mount
-  useEffect(() => {
-    api
-      .getPayments()
-      .then((data) => {
-        if (data?.length) onPaymentsChange(data);
-      })
-      .catch(() => {});
-  }, []);
+  const pendingPayment = useRef(null);
 
   const searchResults =
     paySearch.length >= 1
@@ -74,26 +65,15 @@ export default function PaymentsPage({ students, payments, onPaymentsChange, onS
     };
 
     try {
-      // 1. Save payment to MongoDB
-      const saved = await api.createPayment(paymentPayload);
-
-      // 2. Update student fees in MongoDB
-      const updatedFees = {
-        ...s.fees,
-        [payFeeType]: {
-          ...s.fees[payFeeType],
-          paid: numberValue(s.fees[payFeeType].paid) + actualAmt,
-          balance: Math.max((s.fees[payFeeType].balance ?? 0) - actualAmt, 0),
-        },
-      };
-      const updatedStudent = { ...s, fees: updatedFees };
-      await api.updateStudent(s.id, { fees: updatedFees });
-
-      // 3. Update UI
-      onStudentsChange((cur) => cur.map((x) => (x.id === s.id ? updatedStudent : x)));
-      setSelectedStudent(updatedStudent);
-      onPaymentsChange((cur) => [{ ...saved, id: saved.id || saved._id }, ...cur]);
+      const fingerprint = JSON.stringify(paymentPayload);
+      if (pendingPayment.current?.fingerprint !== fingerprint) {
+        pendingPayment.current = { fingerprint, id: crypto.randomUUID() };
+      }
+      const saved = await api.createPayment({ ...paymentPayload, request_id: pendingPayment.current.id });
+      pendingPayment.current = null;
+      onPaymentsChange((current) => [saved, ...current.filter((item) => item.id !== saved.id)]);
       setAmount("");
+      await syncStudent(saved.studentId);
     } catch (err) {
       alert("Payment failed: " + err.message);
     } finally {
@@ -101,11 +81,21 @@ export default function PaymentsPage({ students, payments, onPaymentsChange, onS
     }
   }
 
-  async function deletePayment(id) {
+  async function syncStudent(id) {
+    try {
+      const updated = await onStudentChange(id);
+      setSelectedStudent((current) => current?.id === id ? updated : current);
+    } catch (err) {
+      window.alert(`Payment history changed. Could not refresh student fees: ${err.message}`);
+    }
+  }
+
+  async function deletePayment(payment) {
     if (!window.confirm("Delete this payment record?")) return;
     try {
-      await api.deletePayment(id);
-      onPaymentsChange((cur) => cur.filter((p) => p.id !== id));
+      await api.deletePayment(payment.id);
+      onPaymentsChange((cur) => cur.filter((p) => p.id !== payment.id));
+      await syncStudent(payment.studentId);
     } catch (err) {
       alert("Failed to delete: " + err.message);
     }
@@ -326,7 +316,7 @@ export default function PaymentsPage({ students, payments, onPaymentsChange, onS
                         <Printer size={13} />
                         Print
                       </button>
-                      <button className="action-btn delete-btn" onClick={() => deletePayment(p.id)}>
+                      <button className="action-btn delete-btn" onClick={() => deletePayment(p)}>
                         <Trash2 size={13} />
                         Del
                       </button>
@@ -352,16 +342,17 @@ export default function PaymentsPage({ students, payments, onPaymentsChange, onS
           onClose={() => setEditPayment(null)}
           onSave={async (updated) => {
             try {
-              await api.updatePayment(updated.id, {
+              const saved = await api.updatePayment(updated.id, {
                 amount: updated.amount,
                 date: updated.date,
                 method: updated.method,
               });
-              onPaymentsChange((cur) => cur.map((p) => (p.id === updated.id ? updated : p)));
+              onPaymentsChange((cur) => cur.map((p) => (p.id === saved.id ? saved : p)));
+              await syncStudent(saved.studentId);
+              setEditPayment(null);
             } catch (err) {
               alert("Failed to update payment: " + err.message);
             }
-            setEditPayment(null);
           }}
         />
       )}

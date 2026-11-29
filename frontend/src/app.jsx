@@ -22,11 +22,14 @@ export default function App() {
 
   const [classes, setClasses] = useState(fallbackClasses);
   const [students, setStudents] = useState(fallbackStudents);
-  const [allStudents, setAllStudents] = useState(fallbackStudents); // unfiltered, for reports/payments
+  const [allStudents, setAllStudents] = useState([]); // unfiltered, for reports/payments
   const [selectedClass, setSelectedClass] = useState("2nd Class");
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [receiptStudent, setReceiptStudent] = useState(null);
   const [receiptNumber, setReceiptNumber] = useState(null);
+  const [receiptDate, setReceiptDate] = useState(null);
+  const [bills, setBills] = useState([]);
+  const issuingBill = useRef(false);
   const [editStudent, setEditStudent] = useState(null);
   const [viewStudent, setViewStudent] = useState(null);
   const [editClass, setEditClass] = useState(null); // { id, class_name, teacher, division }
@@ -71,20 +74,16 @@ export default function App() {
   useEffect(() => {
     api
       .getStudents()
-      .then((data) => {
-        if (data.length) setAllStudents(data);
-      })
-      .catch(() => setAllStudents(fallbackStudents));
+      .then(setAllStudents)
+      .catch(() => setNotice("Could not load student data for reports and payments."));
   }, []);
 
   // load all payments for Bills History
   useEffect(() => {
     api
       .getPayments()
-      .then((data) => {
-        if (data?.length) setPayments(data);
-      })
-      .catch(() => {});
+      .then(setPayments)
+      .catch(() => setNotice("Could not load payment history."));
   }, []);
 
   const formFees = useMemo(() => withBalances(form.fees), [form.fees]);
@@ -118,18 +117,11 @@ export default function App() {
   }
 
   async function handleEditSave(updated) {
-    try {
-      const saved = await api.updateStudent(updated.id, updated);
-      setStudents((cur) => cur.map((s) => (s.id === saved.id ? saved : s)));
-      setAllStudents((cur) => cur.map((s) => (s.id === saved.id ? saved : s)));
-      if (selectedStudent?.id === saved.id) setSelectedStudent(saved);
-      setEditStudent(null);
-    } catch {
-      setStudents((cur) => cur.map((s) => (s.id === updated.id ? updated : s)));
-      setAllStudents((cur) => cur.map((s) => (s.id === updated.id ? updated : s)));
-      if (selectedStudent?.id === updated.id) setSelectedStudent(updated);
-      setEditStudent(null);
-    }
+    const saved = await api.updateStudent(updated.id, updated);
+    setStudents((cur) => cur.map((s) => (s.id === saved.id ? saved : s)));
+    setAllStudents((cur) => cur.map((s) => (s.id === saved.id ? saved : s)));
+    if (selectedStudent?.id === saved.id) setSelectedStudent(saved);
+    setEditStudent(null);
   }
 
   async function handleDelete(id) {
@@ -144,25 +136,13 @@ export default function App() {
     }
   }
 
-  // Save edited class (teacher + division) — persists to backend
   async function handleClassSave(updated) {
-    // Optimistically update UI immediately
-    setClasses((cur) => cur.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)));
+    const saved = await api.updateClass(updated.id, {
+      teacher: updated.teacher,
+      division: updated.division,
+    });
+    setClasses((current) => current.map((item) => item.id === saved.id ? saved : item));
     setEditClass(null);
-    try {
-      await api.updateClass(updated.id, {
-        teacher: updated.teacher,
-        division: updated.division,
-      });
-    } catch (err) {
-      // If API fails, revert to old data and re-fetch
-      console.error("Failed to save class:", err);
-      api
-        .getClasses()
-        .then((data) => data.length && setClasses(data))
-        .catch(() => {});
-      alert("Failed to save class changes. Please try again.");
-    }
   }
 
   // Create a new class — persists to backend, then re-fetches so the table
@@ -219,54 +199,47 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Persistent, always-incrementing receipt number — starts at 1 and never
-  // resets, so receipts read 1, 2, 3... instead of a random id fragment.
-  function getNextReceiptNo() {
-    try {
-      const current = parseInt(localStorage.getItem("jsv_receipt_counter") || "0", 10);
-      const next = current + 1;
-      localStorage.setItem("jsv_receipt_counter", String(next));
-      return next;
-    } catch (err) {
-      console.error("Failed to read/update receipt counter:", err);
-      return null;
-    }
+  async function refreshStudent(id) {
+    const updated = await api.getStudent(id);
+    const replace = (rows) => rows.map((row) => (row.id === id ? updated : row));
+    setAllStudents(replace);
+    setStudents(replace);
+    setSelectedStudent((current) => current?.id === id ? updated : current);
+    return updated;
   }
 
-  function openReceipt(student, printNow = false) {
-    const receiptNo = getNextReceiptNo();
-    setReceiptStudent(student);
-    setReceiptNumber(receiptNo);
-    if (printNow) {
-      window.setTimeout(() => {
-        window.print();
-        logBillPrint(student, receiptNo);
-        setReceiptStudent(null);
-      }, 1000);
-    }
-  }
+  useEffect(() => {
+    if (activeNav !== "Bills History") return;
+    let active = true;
+    api.getBills()
+      .then((data) => {
+        if (active) setBills(data);
+      })
+      .catch(() => {
+        if (active) window.alert("Could not load saved bills.");
+      });
+    return () => { active = false; };
+  }, [activeNav]);
 
-  // Logs a receipt print/download to the same localStorage key BillsHistoryPage
-  // reads from, so any print — whether triggered from Students, Payments, or
-  // elsewhere — shows up in Bills History.
-  function logBillPrint(student, receiptNo) {
-    if (!student) return;
+  async function openReceipt(student, printNow = false, previousBill = null) {
+    if (issuingBill.current) return;
+    issuingBill.current = true;
     try {
-      const stored = JSON.parse(localStorage.getItem("jsv_bill_log") || "[]");
-      const entry = {
-        id: "LOG-" + Date.now(),
-        studentId: student.id,
-        studentName: student.name,
-        class_name: student.class_name,
-        division: student.division || "—",
-        roll_number: student.roll_number,
-        printedAt: new Date().toISOString().split("T")[0],
-        receiptNo: receiptNo != null ? String(receiptNo) : "BILL-" + (student.id ? student.id.slice(-5).toUpperCase() : "00000"),
-        type: "print",
-      };
-      localStorage.setItem("jsv_bill_log", JSON.stringify([entry, ...stored]));
+      const bill = previousBill || await api.issueBill(student.id);
+      if (!previousBill) setBills((current) => [bill, ...current]);
+      setReceiptStudent(bill.student || student);
+      setReceiptNumber(bill.receiptNo);
+      setReceiptDate(bill.issuedAt || bill.printedAt);
+      if (printNow) {
+        window.setTimeout(() => {
+          window.print();
+          setReceiptStudent(null);
+        }, 1000);
+      }
     } catch (err) {
-      console.error("Failed to log bill print:", err);
+      window.alert(`Could not issue bill: ${err.message}`);
+    } finally {
+      issuingBill.current = false;
     }
   }
 
@@ -469,16 +442,16 @@ export default function App() {
         )}
 
         {/* ── FEE REPORTS ───────────────────────────────────────────── */}
-        {showFeeReports && <FeeReportsPage students={allStudents} classes={classes} />}
+        {showFeeReports && <FeeReportsPage students={allStudents} classes={classes} payments={payments} />}
 
         {/* ── PAYMENTS ──────────────────────────────────────────────── */}
         {showPayments && (
-          <PaymentsPage students={allStudents} payments={payments} onPaymentsChange={setPayments} onStudentsChange={setAllStudents} />
+          <PaymentsPage students={allStudents} payments={payments} onPaymentsChange={setPayments} onStudentChange={refreshStudent} />
         )}
 
         {/* ── BILLS HISTORY ─────────────────────────────────────── */}
         {showBillsHistory && (
-          <BillsHistoryPage students={allStudents} payments={payments} onPaymentsChange={setPayments} onReceiptOpen={openReceipt} />
+          <BillsHistoryPage students={allStudents} payments={payments} bills={bills} onReceiptOpen={openReceipt} />
         )}
 
         {/* Overlays */}
@@ -487,11 +460,9 @@ export default function App() {
           <ReceiptPreview
             student={receiptStudent}
             receiptNo={receiptNumber}
+            issuedAt={receiptDate}
             onClose={() => setReceiptStudent(null)}
-            onPrint={() => {
-              window.print();
-              logBillPrint(receiptStudent, receiptNumber);
-            }}
+            onPrint={() => window.print()}
           />
         )}
         {editStudent && (
@@ -499,7 +470,7 @@ export default function App() {
         )}
         {viewStudent && <ViewStudentModal student={viewStudent} onClose={() => setViewStudent(null)} />}
         {editClass && (
-          <EditClassModal classItem={editClass} classes={classes} onClose={() => setEditClass(null)} onSave={handleClassSave} />
+          <EditClassModal mode="edit" initialData={editClass} onClose={() => setEditClass(null)} onSave={handleClassSave} />
         )}
         {addingClass && (
           <EditClassModal mode="add" onClose={() => setAddingClass(false)} onSave={handleClassAdd} />

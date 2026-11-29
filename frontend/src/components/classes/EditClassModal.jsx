@@ -59,6 +59,7 @@ export default function EditClassModal({ mode = "add", initialData, onClose, onS
         <label className="modal-label">Class Name</label>
         <select
           value={className}
+          disabled={isEdit}
           onChange={(e) => setClassName(e.target.value)}
           className="modal-select"
         >

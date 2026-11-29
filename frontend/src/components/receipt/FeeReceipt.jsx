@@ -2,7 +2,7 @@ import React from "react";
 import { schoolInfo, receiptParticulars } from "../../constants/data";
 import { plainCurrency } from "../../utils/helpers";
 
-export default function FeeReceipt({ student, receiptNo }) {
+export default function FeeReceipt({ student, receiptNo, issuedAt }) {
   const feeRows = receiptParticulars.map((item) => ({
     label: item.label,
     fee: student.fees?.[item.key] || { total: 0, paid: 0, balance: 0 },
@@ -16,7 +16,7 @@ export default function FeeReceipt({ student, receiptNo }) {
     },
     { total: 0, paid: 0, balance: 0 }
   );
-  const today = new Date().toLocaleDateString("en-GB").replaceAll("/", "-");
+  const today = (issuedAt ? new Date(issuedAt) : new Date()).toLocaleDateString("en-GB").replaceAll("/", "-");
 
   const displayReceiptNo =
     receiptNo ?? (student.id?.startsWith("demo") ? "1" : student.id?.slice(-5).toUpperCase());

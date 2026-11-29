@@ -1,4 +1,6 @@
-from typing import Optional
+from datetime import date as CalendarDate
+from typing import Literal, Optional
+from uuid import UUID
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -36,6 +38,7 @@ class StudentUpdate(BaseModel):
     phone: Optional[str] = Field(default=None, min_length=7, max_length=20)
     roll_number: Optional[str] = Field(default=None, min_length=1, max_length=20)
     fees: Optional[FeeDetails] = None
+    fees_revision: Optional[int] = Field(default=None, ge=0)
 
 
 class ClassCreate(BaseModel):
@@ -53,19 +56,20 @@ class ClassUpdate(BaseModel):
 # ── Payment models ─────────────────────────────────────────────────────────────
 
 class PaymentCreate(BaseModel):
+    request_id: Optional[UUID] = None
     studentId: str
     studentName: str
     class_name: str
     division: Optional[str] = None
     roll_number: str
-    date: str                          # ISO date string e.g. "2025-06-01"
-    feeType: str                       # tuition | books | dress | bus
+    date: CalendarDate
+    feeType: Literal["tuition", "books", "dress", "bus"]
     feeLabel: str                      # "Tuition Fee" etc.
-    amount: float = Field(gt=0)
+    amount: float = Field(gt=0, allow_inf_nan=False)
     method: str                        # Cash | UPI | Cheque | Bank Transfer
 
 
 class PaymentUpdate(BaseModel):
-    amount: Optional[float] = Field(default=None, gt=0)
-    date: Optional[str] = None
+    amount: Optional[float] = Field(default=None, gt=0, allow_inf_nan=False)
+    date: Optional[CalendarDate] = None
     method: Optional[str] = None

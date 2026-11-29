@@ -13,10 +13,26 @@ export default function EditStudentModal({ student, classes, onClose, onSave }) 
       bus: { total: student.fees.bus?.total ?? "", paid: student.fees.bus?.paid ?? "" },
     },
   });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const formFees = useMemo(() => withBalances(form.fees), [form.fees]);
 
   function updateFee(type, field, value) {
     setForm((cur) => ({ ...cur, fees: { ...cur.fees, [type]: { ...cur.fees[type], [field]: value } } }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      await onSave({ ...form, fees: formFees, fees_revision: student.fees_revision ?? 0 });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -28,12 +44,7 @@ export default function EditStudentModal({ student, classes, onClose, onSave }) 
             <X size={20} />
           </button>
         </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSave({ ...form, fees: formFees });
-          }}
-        >
+        <form onSubmit={handleSubmit}>
           <div className="form-grid modal-form-grid">
             <Field label="Student Name">
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
@@ -69,12 +80,13 @@ export default function EditStudentModal({ student, classes, onClose, onSave }) 
               />
             ))}
           </div>
+          {error && <p className="modal-error" role="alert">{error}</p>}
           <div className="form-actions" style={{ marginTop: 18 }}>
             <button type="button" className="modal-cancel-btn" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="primary-button">
-              Save Changes
+            <button type="submit" className="primary-button" disabled={saving}>
+              {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </form>

@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { Printer, X } from "lucide-react";
 import FeeReceipt from "./FeeReceipt";
 
-export default function ReceiptPreview({ student, receiptNo, onClose, onPrint }) {
+export default function ReceiptPreview({ student, receiptNo, issuedAt, onClose, onPrint }) {
   const printAreaRef = useRef(null);
 
   // Chrome can snapshot the page for printing before an <img> has finished
@@ -44,7 +44,7 @@ export default function ReceiptPreview({ student, receiptNo, onClose, onPrint })
         </div>
       </div>
       <div ref={printAreaRef}>
-        <FeeReceipt student={student} receiptNo={receiptNo} />
+        <FeeReceipt student={student} receiptNo={receiptNo} issuedAt={issuedAt} />
       </div>
     </div>
   );

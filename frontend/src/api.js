@@ -59,6 +59,8 @@ export const api = {
     return request(`/students?${params.toString()}`);
   },
 
+  getStudent: (id) => request(`/students/${id}`),
+
   createStudent: (payload) =>
     request("/students", { method: "POST", body: JSON.stringify(payload) }),
 
@@ -84,6 +86,11 @@ export const api = {
 
   deletePayment: (id) =>
     request(`/payments/${id}`, { method: "DELETE" }),
+
+  getBills: () => request("/bills"),
+
+  issueBill: (studentId) =>
+    request(`/students/${studentId}/bills`, { method: "POST" }),
 
   // ── Reports ───────────────────────────────────────────────────────────────
   getSummary: () => request("/reports/summary"),
